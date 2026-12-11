@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.1] — 2026-12-11
+
+### Corrigido
+- fix: legenda com aspas duplas (`comente "fila"`, que o Muse monta) vinha vazia — o dump do uiautomator escreve `text='…'` com aspas simples e o leitor só entendia aspas duplas; o fallback pegava "Gostos: fulano e outras pessoas". O drop novo inteiro saía como DIVULGAÇÃO e venda não era vista. Agora aceita as duas aspas e o fallback ignora a linha das curtidas e o "Ver tradução". Validado ao vivo: 15 peças do drop ligadas e 5 vendas vistas numa run.
+- fix: post repetido com o mesmo `#p` — a fase A fica só com o mais novo e loga `REPETIDA` (o post antigo da #p488 desfazia a venda e o tamanho).
+
+### Documentação
+- docs: README com REPETIDA e legenda com aspas
+
 ## [1.0.0] — 2026-11-09
 
 Primeira versão no repo. O módulo roda no emulador desde 21/10/2026; aqui entra o estado atual.
