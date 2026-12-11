@@ -53,7 +53,19 @@ import time
 import emulador
 
 from bots.auto_follow import auto_follow as af
-from bots.auto_follow.auto_follow import _attr, _bounds, _dump, _log, _sleep, rid
+from bots.auto_follow.auto_follow import _bounds, _dump, _log, _sleep, rid
+
+
+def _attr(tag, a):
+    """Valor do atributo `a` no <node …> do dump — com ASPAS DUPLAS OU SIMPLES. 10/12/2026: o dump do
+    uiautomator escreve text='…' (aspas simples) quando o texto TEM aspas duplas — e a legenda que o
+    Muse monta tem `comente "fila"`. O _attr do auto_follow só lia text="…": a legenda do drop novo
+    inteiro vinha vazia, o fallback pegava "Gostos: fulano e outras pessoas" e as peças viravam
+    DIVULGAÇÃO (fase A) ou nunca eram vistas como vendidas (fase B)."""
+    m = re.search(r"(?<![\w-])" + re.escape(a) + r"""=(?:"([^"]*)"|'([^']*)')""", tag or "")
+    if not m:
+        return ""
+    return m.group(1) if m.group(1) is not None else m.group(2)
 
 # ════════════════════════════ CONSTANTES ════════════════════════════
 PERFIL_LOJA = emulador.CONTA_BRECHO          # "brechoquasenadaa" — perfil PÚBLICO que vamos LER
@@ -109,6 +121,9 @@ PERFIL_RUIM_TXT = ("esta conta é privada", "esta conta e privada", "this accoun
                    "no posts yet", "sem publicações", "sem publicacoes",
                    "este perfil é privado", "este perfil e privado", "this profile is private")
 
+# linhas de texto abaixo da mídia que NÃO são legenda (o fallback do _bounds_caption pulava pra elas)
+_RE_NAO_LEGENDA = re.compile(r"^(gostos?\s*:|liked by|curtido por|ver tradu|see translation|ver todos os|"
+                             r"view all|\d+\s+(gostos|curtidas|likes))", re.I)
 _RE_SHORTCODE = re.compile(r"/p/([^/?#]+)")
 _RE_NUM_PECA = re.compile(r"#p(\d+)\b", re.I)   # mesmo padrão do parser do backend
 
@@ -426,13 +441,16 @@ def _bounds_caption(d):
         cand_classe.sort(key=lambda c: (c[0], c[1]), reverse=True)  # com pista e mais longo primeiro
         _p, _n, bb, txt = cand_classe[0]
         return bb, txt
-    # 2) fallback: maior TextView abaixo da mídia (build diferente / a11y mudou)
+    # 2) fallback: maior TextView abaixo da mídia (build diferente / a11y mudou). NUNCA a linha das
+    #    curtidas ("Gostos: fulano e outras pessoas") nem o "Ver tradução" — não são legenda.
     melhor = None
     for t, bb in _nodes(xml):
         if "TextView" not in _attr(t, "class"):
             continue
         txt = _attr(t, "text")
         if len(txt) < 12 or bb[1] < H * 0.3:
+            continue
+        if _RE_NAO_LEGENDA.match(html.unescape(txt).strip()):
             continue
         if melhor is None or len(txt) > len(melhor[1]):
             melhor = (bb, txt)
