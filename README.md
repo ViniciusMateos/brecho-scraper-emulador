@@ -34,7 +34,8 @@ posts pro backend do brechó.
 2. **Fase A (posts novos):** lê o feed do perfil do topo pra baixo, post a post, e para no primeiro
    post já conhecido. Se tem peça sem link (drop publicado), continua descendo, só lendo a legenda,
    até achar ou chegar na profundidade do drop mais antigo com peça sem link. O link vem de
-   enviar → "Copiar ligação".
+   enviar → "Copiar ligação". Se a mesma peça (`#p`) aparece em **dois posts**, vale o mais novo:
+   o mais antigo sai como **REPETIDA** e não é enviado (senão desfazia a venda/tamanho do novo).
 3. **Fase B (conferir as disponíveis):** abre cada peça disponível pelo link (`/p/<code>/`), lê a
    legenda e tira a foto. O log mostra o resultado ao vivo, peça a peça: **VENDIDA**,
    **DISPONÍVEL**, **ATUALIZADA · preço R$ x → R$ y**.
@@ -84,6 +85,10 @@ O print da capa sai **sem os overlays do IG**: a fileira de quem repostou (avata
 - O grid carrega aos poucos (grid parado não é o fim) e voltar de um post pode deixá-lo em outra
   altura: a célula é procurada pros dois lados.
 - O `#p` não é cronológico: drops intercalam números.
+- Legenda com **aspas duplas** (`comente "fila"`) sai no dump como `text='…'`, com aspas
+  **simples**. O leitor de atributo deste módulo aceita as duas; o do `auto_follow` só lê aspas
+  duplas, e com ele a legenda vinha vazia (o fallback pegava "Gostos: fulano e outras pessoas").
+  O fallback também nunca usa a linha das curtidas nem o "Ver tradução".
 
 ## Onde roda
 
