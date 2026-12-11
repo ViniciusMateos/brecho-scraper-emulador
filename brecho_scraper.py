@@ -1491,6 +1491,16 @@ def raspar(d, *, known_codes=frozenset(), known_nums=frozenset(), sem_link=(), c
         num = _num_peca(legenda)
         alvo = num is not None and num in pendentes
 
+        # MESMO #p num post MAIS ANTIGO (o feed vem do novo pro velho): vale o mais novo. 10/12: a
+        # #p488 tinha 2 posts (o novo "tam 40 ❌VENDIDO❌", o velho "tam 44") — o velho chegava depois
+        # no backend e DESFAZIA a venda e o tamanho. Pula sem print nem link.
+        if num is not None and num in vistos_num and not alvo:
+            _log(log, f"[progress] {len(posts)} {max(1, total_base + len(posts))} "
+                      f"REPETIDA #p{num} (post mais antigo — vale o mais novo)")
+            if not nav.avancar():
+                break
+            continue
+
         # descendo atrás de peça sem link: post já conhecido pelo #p — ou SEM #p na legenda
         # (divulgação/reels; não tem como ser a peça procurada, e aqui embaixo nada é novo) — passa
         # batido, sem print nem copiar-link. A cada 5 pulados solta uma linha pra tela não ficar muda.
@@ -1567,6 +1577,8 @@ def raspar(d, *, known_codes=frozenset(), known_nums=frozenset(), sem_link=(), c
                 break
             continue
         vistos.add(code)
+        if num is not None:
+            vistos_num.add(num)
 
         posts.append(post)
         if not _parece_peca(legenda):    # divulgação: o backend ignora no parse — rótulo claro aqui
